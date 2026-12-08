@@ -102,6 +102,8 @@
 .task-copy{width:0;flex:1 1 0;min-width:0;overflow:hidden}
 .task-copy strong,.task-copy small{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .task-more{flex:0 0 30px;width:30px;height:30px;min-width:30px;border-radius:50%;margin-left:auto}
+.task-more{padding:0;display:grid;place-items:center;line-height:0}
+.task-more svg{display:block;width:16px;height:16px;fill:currentColor;flex:none}
 .task-menu{right:8px}
 .result-toolbar{display:flex;align-items:center;gap:12px;margin-top:22px;margin-bottom:-12px;font-size:13px;color:#646a70}
 .result-toolbar label{display:inline-flex;align-items:center;gap:8px;color:#24282b;cursor:pointer}
@@ -231,7 +233,7 @@ function toast(message){$('toast').textContent=message;$('toast').classList.remo
 function taskStatus(t){return t.status==='loading'||t.skus.some(s=>s.editing)?'生成中':t.status==='done'?'已生成':'未提交';}
 function renderTasks(){
  const current=task();
- $('taskList').innerHTML=state.tasks.map(t=>`<div class="task ${t.id===current?.id?'active':''}" data-task-row="${t.id}"><button class="task-main" data-task="${t.id}" title="${esc(t.name)}"><span class="task-thumb">${t.status==='done'&&t.coverUrl?`<img src="${t.coverUrl}" alt="">`:imageIcon}</span><span class="task-copy"><strong>${esc(t.name)}</strong><small>${taskStatus(t)} · ${dateText(t.createdAt)}</small></span></button><button class="task-more" data-more="${t.id}" aria-label="更多任务操作" aria-expanded="${state.openMenu===t.id}">···</button>${state.openMenu===t.id?`<div class="task-menu"><button data-task-action="copy:${t.id}">复制任务</button><button data-task-action="rename:${t.id}">重命名</button><button class="danger" data-task-action="delete:${t.id}">删除任务</button></div>`:''}</div>`).join('');
+ $('taskList').innerHTML=state.tasks.map(t=>`<div class="task ${t.id===current?.id?'active':''}" data-task-row="${t.id}"><button class="task-main" data-task="${t.id}" title="${esc(t.name)}"><span class="task-thumb">${t.status==='done'&&t.coverUrl?`<img src="${t.coverUrl}" alt="">`:imageIcon}</span><span class="task-copy"><strong>${esc(t.name)}</strong><small>${taskStatus(t)} · ${dateText(t.createdAt)}</small></span></button><button class="task-more" data-more="${t.id}" aria-label="更多任务操作" aria-expanded="${state.openMenu===t.id}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="3" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="13" cy="8" r="1.2"/></svg></button>${state.openMenu===t.id?`<div class="task-menu"><button data-task-action="copy:${t.id}">复制任务</button><button data-task-action="rename:${t.id}">重命名</button><button class="danger" data-task-action="delete:${t.id}">删除任务</button></div>`:''}</div>`).join('');
  document.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{if(task())saveFields();state.active=+b.dataset.task;state.openMenu=null;state.openTemplate=null;render();});
  document.querySelectorAll('[data-more]').forEach(b=>b.onclick=e=>{e.stopPropagation();state.openMenu=state.openMenu===+b.dataset.more?null:+b.dataset.more;renderTasks();});
  document.querySelectorAll('[data-task-action]').forEach(b=>b.onclick=e=>{e.stopPropagation();const [type,id]=b.dataset.taskAction.split(':');state.openMenu=null;if(type==='copy'){copyTask(+id);return;}renderTasks();openTaskDialog(type,+id);});
